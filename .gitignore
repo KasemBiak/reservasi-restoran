@@ -1,0 +1,29 @@
+# ===== Java =====
+*.class
+*.log
+*.jar.original
+hs_err_pid*
+
+# ===== NetBeans =====
+nbproject/private/
+build/
+dist/
+nbbuild/
+nbdist/
+nbactions.xml
+nb-configuration.xml
+
+# ===== VSCode =====
+.vscode/
+bin/
+
+# ===== OS =====
+.DS_Store
+Thumbs.db
+
+# ===== Konfigurasi lokal =====
+config.properties
+
+# ===== Library: jar di folder lib/ SENGAJA ikut di-commit =====
+# (supaya teman tidak perlu menambahkan library manual)
+!lib/*.jar
