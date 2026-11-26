@@ -1,15 +1,6 @@
 # Reservasi Restoran
 
-Tugas Rancang (TR) - Aplikasi reservasi restoran berbasis GUI (Java Swing) dan database MySQL.
-
-## Anggota Tim
-
-| Nama | Peran | Branch |
-|---|---|---|
-| (isi nama) | Ketua / Integrator + Auth | `feature/auth` |
-| (isi nama) | Database & Backend | `feature/database` |
-| (isi nama) | GUI Admin | `feature/admin-gui` |
-| (isi nama) | GUI Member | `feature/member-gui` |
+Tugas Rancang (TR) - Aplikasi reservasi restoran.
 
 ## Teknologi
 
@@ -21,7 +12,7 @@ Tugas Rancang (TR) - Aplikasi reservasi restoran berbasis GUI (Java Swing) dan d
 
 1. Clone repo ini:
    ```
-   git clone <url-repo>
+   git clone https://github.com/KasemBiak/reservasi-restoran
    ```
 2. Buat database dan import skema:
    - Buka MySQL (XAMPP / phpMyAdmin / Workbench)
