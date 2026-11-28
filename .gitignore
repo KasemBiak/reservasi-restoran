@@ -5,7 +5,7 @@
 hs_err_pid*
 
 # ===== NetBeans =====
-nbproject/private/
+**/nbproject/private/
 build/
 dist/
 nbbuild/

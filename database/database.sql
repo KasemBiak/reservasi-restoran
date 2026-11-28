@@ -7,14 +7,14 @@ DROP DATABASE IF EXISTS reservasi_restoran;
 CREATE DATABASE reservasi_restoran;
 USE reservasi_restoran;
 
--- ---------- USERS (admin & member) ----------
+-- ---------- USERS (admin & pelanggan) ----------
 CREATE TABLE users (
     id        INT AUTO_INCREMENT PRIMARY KEY,
     nama      VARCHAR(100) NOT NULL,
     username  VARCHAR(50)  NOT NULL UNIQUE,
     password  VARCHAR(100) NOT NULL,
     no_hp     VARCHAR(20),
-    role      ENUM('admin','member') NOT NULL DEFAULT 'member'
+    role      ENUM('admin','pelanggan') NOT NULL DEFAULT 'pelanggan'
 );
 
 -- ---------- MENU ----------
@@ -75,8 +75,8 @@ CREATE TABLE detail_reservasi (
 
 INSERT INTO users (nama, username, password, no_hp, role) VALUES
 ('Administrator', 'admin',   'admin123',  '081200000000', 'admin'),
-('Member Satu',   'member1', 'member123', '081211111111', 'member'),
-('Member Dua',    'member2', 'member123', '081222222222', 'member');
+('Pelanggan Satu',   'pelanggan1', 'pelanggan123', '081211111111', 'pelanggan'),
+('Pelanggan Dua',    'pelanggan2', 'pelanggan123', '081222222222', 'pelanggan');
 
 INSERT INTO menu (nama_menu, kategori, harga) VALUES
 ('Nasi Goreng Spesial', 'makanan', 25000),
