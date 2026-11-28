@@ -28,7 +28,7 @@ Admin mengelola menu, meja, dan sesi waktu. Member memesan meja pada sesi terten
 1. Clone atau pull repo ini (bisa pakai CMD atau terminal VS Code jika pakai VS Code):
    - Clone (jika baru pertama kali):
      ```
-     git clone [https://github.com/KasemBiak/reservasi-restoran](https://github.com/KasemBiak/reservasi-restoran)
+     git clone https://github.com/KasemBiak/reservasi-restoran
      ```
    - Pull (jika sudah pernah clone sebelumnya):
      ```
