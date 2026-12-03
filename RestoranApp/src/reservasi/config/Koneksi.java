@@ -1,8 +1,8 @@
-package reservasi.config;
+package reservasi.config; // Package khusus konfigurasi koneksi database
 
-import java.sql.Connection;
-import java.sql.DriverManager;
-import java.sql.SQLException;
+import java.sql.Connection; // Objek representasi koneksi ke database
+import java.sql.DriverManager; // Kelas utama JDBC untuk membuka koneksi database
+import java.sql.SQLException; // Menangani error terkait operasi SQL/koneksi
 
 public class Koneksi {
 
@@ -11,7 +11,7 @@ public class Koneksi {
     private static final String USER = "root";
     private static final String PASS = "";   // sesuaikan dengan MySQL masing-masing
 
-    private static Connection conn;
+    private static Connection conn; // Menyimpan koneksi agar bisa dipakai ulang (pola singleton)
 
     static {
         try {
