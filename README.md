@@ -47,9 +47,8 @@ Admin mengelola menu, meja, dan sesi waktu. Member memesan meja pada sesi terten
 
 | Role | Username | Password |
 |---|---|---|
-| Admin | `admin` | `admin123` |
-| Member | `member1` | `member123` |
-| Member | `member2` | `member123` |
+| Admin | `admin` | `root` |
+| Member | `Vico` | `root` |
 
 ## Struktur Repo
 
