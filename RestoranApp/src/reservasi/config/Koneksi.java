@@ -6,11 +6,20 @@ import java.sql.SQLException;
 
 public class Koneksi {
 
-    private static final String URL  = "jdbc:mysql://localhost:3306/reservasi_restoran";
+    private static final String URL = "jdbc:mysql://localhost:3306/reservasi_restoran"
+            + "?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Jakarta";
     private static final String USER = "root";
     private static final String PASS = "";   // sesuaikan dengan MySQL masing-masing
 
     private static Connection conn;
+
+    static {
+        try {
+            Class.forName("com.mysql.cj.jdbc.Driver");
+        } catch (ClassNotFoundException e) {
+            System.out.println("Driver MySQL tidak ditemukan: " + e.getMessage());
+        }
+    }
 
     public static Connection getConnection() {
         try {
@@ -19,6 +28,7 @@ public class Koneksi {
             }
         } catch (SQLException e) {
             System.out.println("Koneksi gagal: " + e.getMessage());
+            conn = null;
         }
         return conn;
     }

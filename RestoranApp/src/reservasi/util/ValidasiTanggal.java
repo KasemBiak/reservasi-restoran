@@ -3,38 +3,61 @@ package reservasi.util;
 import java.sql.Date;
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
+import java.time.temporal.ChronoUnit;
 
 public class ValidasiTanggal {
 
-    // true kalau tanggal adalah hari ini atau setelahnya (tidak boleh memesan di masa lalu)
     public static boolean bukanTanggalLampau(Date tanggal) {
-        if (tanggal == null) return false;
-        return !tanggal.toLocalDate().isBefore(LocalDate.now());
+        if (tanggal == null) {
+            return false;
+        }
+        LocalDate input = tanggal.toLocalDate();
+        LocalDate hariIni = LocalDate.now();
+        return !input.isBefore(hariIni);
     }
 
-    // true kalau tanggal tidak lebih dari 'maksHari' hari ke depan (contoh: 30)
-    public static boolean dalamBatasHari(Date tanggal, int maksHari) {
-        if (tanggal == null) return false;
-        return !tanggal.toLocalDate().isAfter(LocalDate.now().plusDays(maksHari));
+    public static boolean dalamBatasHari(Date tanggal, int maksimalHari) {
+        if (tanggal == null || maksimalHari < 0) {
+            return false;
+        }
+        LocalDate input = tanggal.toLocalDate();
+        LocalDate hariIni = LocalDate.now();
+        long selisihHari = ChronoUnit.DAYS.between(hariIni, input);
+        return selisihHari >= 0 && selisihHari <= maksimalHari;
     }
 
-    // true kalau format jam valid, contoh "11:00" atau "11:00:00"
     public static boolean jamValid(String jam) {
-        if (jam == null) return false;
+        if (jam == null || jam.trim().isEmpty()) {
+            return false;
+        }
         try {
-            LocalTime.parse(jam.trim());
+            parseJam(jam.trim());
             return true;
-        } catch (Exception e) {
+        } catch (DateTimeParseException e) {
             return false;
         }
     }
 
-    // true kalau jam selesai lebih akhir dari jam mulai
-    public static boolean jamSelesaiSetelahMulai(String mulai, String selesai) {
-        try {
-            return LocalTime.parse(selesai.trim()).isAfter(LocalTime.parse(mulai.trim()));
-        } catch (Exception e) {
+    public static boolean jamSelesaiSetelahMulai(String jamMulai, String jamSelesai) {
+        if (!jamValid(jamMulai) || !jamValid(jamSelesai)) {
             return false;
         }
+        LocalTime mulai = parseJam(jamMulai.trim());
+        LocalTime selesai = parseJam(jamSelesai.trim());
+        return selesai.isAfter(mulai);
+    }
+
+    private static LocalTime parseJam(String jam) {
+        return LocalTime.parse(jam, tentukanFormatter(jam));
+    }
+
+    private static DateTimeFormatter tentukanFormatter(String jam) {
+        long jumlahTitikDua = jam.chars().filter(ch -> ch == ':').count();
+        if (jumlahTitikDua == 1) {
+            return DateTimeFormatter.ofPattern("H:mm");
+        }
+        return DateTimeFormatter.ofPattern("H:mm:ss");
     }
 }

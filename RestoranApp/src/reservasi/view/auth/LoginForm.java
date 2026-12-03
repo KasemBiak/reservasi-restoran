@@ -4,12 +4,25 @@
  */
 package reservasi.view.auth;
 
+import java.util.Arrays;
+import javax.swing.JFrame;
+import javax.swing.JOptionPane;
+import reservasi.dao.UserDAO;
+import reservasi.model.User;
+import reservasi.util.Sesi;
+import reservasi.view.admin.AdminDashboard;
+import reservasi.view.pelanggan.PelangganDashboard;
+
 /**
  *
  * @author ricor
  */
 public class LoginForm extends javax.swing.JFrame {
-    
+
+    // DAO untuk mengecek akun pengguna ke database
+    private final UserDAO userDAO = new UserDAO();
+    // Menyimpan karakter sensor bawaan JPasswordField (biasanya '•')
+    private char karakterSensorAwal;
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(LoginForm.class.getName());
 
     /**
@@ -17,6 +30,103 @@ public class LoginForm extends javax.swing.JFrame {
      */
     public LoginForm() {
         initComponents();
+
+        // Pusatkan jendela login di layar
+        setLocationRelativeTo(null);
+
+        // Simpan karakter sensor awal lalu pasang event dan kosongkan form
+        karakterSensorAwal = txtPassword.getEchoChar();
+        pasangEvent();
+        kosongkanForm();
+    }
+
+    // Menghubungkan event komponen tanpa mengubah initComponents()
+    private void pasangEvent() {
+        btnLogin.addActionListener(evt -> btnLoginActionPerformed(evt));
+        btnRegister.addActionListener(evt -> btnRegisterActionPerformed(evt));
+        chkLihatPassword.addActionListener(evt -> chkLihatPasswordActionPerformed(evt));
+        txtPassword.addActionListener(evt -> btnLoginActionPerformed(evt));
+    }
+
+    // Event handler tombol Login
+    private void btnLoginActionPerformed(java.awt.event.ActionEvent evt) {
+        if (!cekInputValid()) {
+            return;
+        }
+
+        String username = txtUsername.getText().trim();
+        char[] rawPassword = txtPassword.getPassword();
+        String password = new String(rawPassword);
+        Arrays.fill(rawPassword, '\0');
+
+        User user = userDAO.login(username, password);
+        if (user == null) {
+            JOptionPane.showMessageDialog(this, "Username atau password salah.");
+            txtPassword.setText("");
+            txtPassword.requestFocus();
+            return;
+        }
+
+        // Simpan data pengguna yang login ke Sesi
+        Sesi.penggunaAktif = user;
+        JOptionPane.showMessageDialog(this, "Selamat datang, " + user.getNama() + "!");
+
+        // Buka dashboard sesuai role pengguna
+        JFrame dashboard = "admin".equalsIgnoreCase(user.getRole())
+                ? new AdminDashboard(user)
+                : new PelangganDashboard(user);
+        dashboard.setLocationRelativeTo(null);
+        dashboard.setVisible(true);
+
+        this.dispose();
+    }
+
+    // Event handler tombol Daftar Akun
+    private void btnRegisterActionPerformed(java.awt.event.ActionEvent evt) {
+        RegisterForm registerForm = new RegisterForm();
+        registerForm.setLocationRelativeTo(null);
+        registerForm.setVisible(true);
+    }
+
+    // Event handler checkbox Lihat Password
+    private void chkLihatPasswordActionPerformed(java.awt.event.ActionEvent evt) {
+        if (chkLihatPassword.isSelected()) {
+            // (char) 0 menampilkan karakter asli password
+            txtPassword.setEchoChar((char) 0);
+        } else {
+            // Kembalikan ke karakter sensor awal
+            txtPassword.setEchoChar(karakterSensorAwal);
+        }
+    }
+
+    // Mengosongkan input dan mengembalikan sensor password ke awal
+    private void kosongkanForm() {
+        txtUsername.setText("");
+        txtPassword.setText("");
+        chkLihatPassword.setSelected(false);
+        txtPassword.setEchoChar(karakterSensorAwal);
+        txtUsername.requestFocus();
+    }
+
+    // Mengecek agar username dan password tidak kosong
+    private boolean cekInputValid() {
+        String username = txtUsername.getText().trim();
+        if (username.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Username tidak boleh kosong.");
+            txtUsername.requestFocus();
+            return false;
+        }
+
+        char[] password = txtPassword.getPassword();
+        boolean kosong = password.length == 0;
+        Arrays.fill(password, '\0');
+        if (kosong) {
+            JOptionPane.showMessageDialog(this, "Password tidak boleh kosong.");
+            txtPassword.requestFocus();
+            return false;
+        }
+
+        return true;
     }
 
     /**
@@ -28,21 +138,103 @@ public class LoginForm extends javax.swing.JFrame {
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
+        pnlUtama = new javax.swing.JPanel();
+        lblJudul = new javax.swing.JLabel();
+        lblUsername = new javax.swing.JLabel();
+        lblPassword = new javax.swing.JLabel();
+        txtUsername = new javax.swing.JTextField();
+        chkLihatPassword = new javax.swing.JCheckBox();
+        btnLogin = new javax.swing.JButton();
+        btnRegister = new javax.swing.JButton();
+        txtPassword = new javax.swing.JPasswordField();
+
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
+        setPreferredSize(new java.awt.Dimension(400, 400));
+
+        lblJudul.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        lblJudul.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        lblJudul.setText("LOGIN");
+
+        lblUsername.setText("Username:");
+
+        lblPassword.setText("Password:");
+
+        chkLihatPassword.setText("Lihat Password");
+
+        btnLogin.setText("Login");
+
+        btnRegister.setText("Daftar Akun");
+
+        txtPassword.addActionListener(this::txtPasswordActionPerformed);
+
+        javax.swing.GroupLayout pnlUtamaLayout = new javax.swing.GroupLayout(pnlUtama);
+        pnlUtama.setLayout(pnlUtamaLayout);
+        pnlUtamaLayout.setHorizontalGroup(
+            pnlUtamaLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(pnlUtamaLayout.createSequentialGroup()
+                .addContainerGap()
+                .addGroup(pnlUtamaLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
+                    .addGroup(pnlUtamaLayout.createSequentialGroup()
+                        .addGroup(pnlUtamaLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(lblUsername)
+                            .addComponent(lblPassword))
+                        .addGap(18, 18, 18)
+                        .addGroup(pnlUtamaLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                            .addComponent(chkLihatPassword)
+                            .addComponent(txtUsername)
+                            .addComponent(txtPassword, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.DEFAULT_SIZE, 150, Short.MAX_VALUE)))
+                    .addGroup(pnlUtamaLayout.createSequentialGroup()
+                        .addComponent(btnLogin)
+                        .addGap(18, 18, 18)
+                        .addComponent(btnRegister)))
+                .addContainerGap(51, Short.MAX_VALUE))
+            .addComponent(lblJudul, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+        );
+        pnlUtamaLayout.setVerticalGroup(
+            pnlUtamaLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(pnlUtamaLayout.createSequentialGroup()
+                .addContainerGap()
+                .addComponent(lblJudul)
+                .addGap(43, 43, 43)
+                .addGroup(pnlUtamaLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(txtUsername, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(lblUsername))
+                .addGap(28, 28, 28)
+                .addGroup(pnlUtamaLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(lblPassword)
+                    .addComponent(txtPassword, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addComponent(chkLihatPassword)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 32, Short.MAX_VALUE)
+                .addGroup(pnlUtamaLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(btnLogin)
+                    .addComponent(btnRegister))
+                .addGap(29, 29, 29))
+        );
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
         layout.setHorizontalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 400, Short.MAX_VALUE)
+            .addGroup(layout.createSequentialGroup()
+                .addGap(72, 72, 72)
+                .addComponent(pnlUtama, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap(50, Short.MAX_VALUE))
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 300, Short.MAX_VALUE)
+            .addGroup(layout.createSequentialGroup()
+                .addGap(22, 22, 22)
+                .addComponent(pnlUtama, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap(21, Short.MAX_VALUE))
         );
 
         pack();
     }// </editor-fold>//GEN-END:initComponents
+
+    private void txtPasswordActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtPasswordActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_txtPasswordActionPerformed
 
     /**
      * @param args the command line arguments
@@ -70,5 +262,14 @@ public class LoginForm extends javax.swing.JFrame {
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JButton btnLogin;
+    private javax.swing.JButton btnRegister;
+    private javax.swing.JCheckBox chkLihatPassword;
+    private javax.swing.JLabel lblJudul;
+    private javax.swing.JLabel lblPassword;
+    private javax.swing.JLabel lblUsername;
+    private javax.swing.JPanel pnlUtama;
+    private javax.swing.JPasswordField txtPassword;
+    private javax.swing.JTextField txtUsername;
     // End of variables declaration//GEN-END:variables
 }

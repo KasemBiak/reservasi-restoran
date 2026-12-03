@@ -1,42 +1,56 @@
 package reservasi.util;
 
+import java.sql.Date;
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
 import java.time.LocalDate;
-import java.time.format.DateTimeFormatter;
 import java.util.Locale;
 
 public class FormatTanggal {
 
-    private static final Locale INDONESIA = Locale.forLanguageTag("id-ID");
-    private static final DateTimeFormatter FORMAT_PANJANG =
-            DateTimeFormatter.ofPattern("d MMMM yyyy", INDONESIA);
+    private static final String POLA_SQL = "yyyy-MM-dd";
+    private static final String POLA_PANJANG = "dd MMMM yyyy";
+    private static final String POLA_SINGKAT = "dd/MM/yyyy";
+    private static final Locale LOKAL_ID = Locale.forLanguageTag("id-ID");
 
-    // java.util.Date (misalnya dari JSpinner) -> java.sql.Date untuk disimpan ke database
-    public static java.sql.Date keSql(java.util.Date tanggal) {
-        return new java.sql.Date(tanggal.getTime());
+    public static Date keSql(java.util.Date tanggal) {
+        if (tanggal == null) {
+            return null;
+        }
+        return new Date(tanggal.getTime());
     }
 
-    // Teks "2026-11-28" -> java.sql.Date. Mengembalikan null kalau formatnya salah
-    public static java.sql.Date dariTeks(String teks) {
+    public static Date dariTeks(String teks) {
+        if (teks == null || teks.trim().isEmpty()) {
+            return null;
+        }
         try {
-            return java.sql.Date.valueOf(LocalDate.parse(teks.trim()));
-        } catch (Exception e) {
+            SimpleDateFormat formatSql = new SimpleDateFormat(POLA_SQL);
+            formatSql.setLenient(false);
+            java.util.Date parsed = formatSql.parse(teks.trim());
+            return new Date(parsed.getTime());
+        } catch (ParseException e) {
             return null;
         }
     }
 
-    // java.sql.Date -> "28 November 2026" (untuk ditampilkan di tabel/label)
-    public static String keTeksPanjang(java.sql.Date tanggal) {
-        if (tanggal == null) return "-";
-        return tanggal.toLocalDate().format(FORMAT_PANJANG);
+    public static String keTeksPanjang(Date tanggal) {
+        if (tanggal == null) {
+            return "";
+        }
+        SimpleDateFormat formatPanjang = new SimpleDateFormat(POLA_PANJANG, LOKAL_ID);
+        return formatPanjang.format(new java.util.Date(tanggal.getTime()));
     }
 
-    // java.sql.Date -> "2026-11-28"
-    public static String keTeksSingkat(java.sql.Date tanggal) {
-        return tanggal == null ? "-" : tanggal.toString();
+    public static String keTeksSingkat(Date tanggal) {
+        if (tanggal == null) {
+            return "";
+        }
+        SimpleDateFormat formatSingkat = new SimpleDateFormat(POLA_SINGKAT);
+        return formatSingkat.format(new java.util.Date(tanggal.getTime()));
     }
 
-    // Tanggal hari ini sebagai java.sql.Date
-    public static java.sql.Date hariIni() {
-        return java.sql.Date.valueOf(LocalDate.now());
+    public static Date hariIni() {
+        return Date.valueOf(LocalDate.now());
     }
 }

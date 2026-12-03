@@ -4,12 +4,19 @@
  */
 package reservasi.view.admin;
 
+import javax.swing.JFrame;
+import javax.swing.JOptionPane;
+import reservasi.model.User;
+import reservasi.util.Sesi;
+import reservasi.view.auth.LoginForm;
+
 /**
  *
  * @author ricor
  */
 public class AdminDashboard extends javax.swing.JFrame {
-    
+
+    private User adminAktif;
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(AdminDashboard.class.getName());
 
     /**
@@ -17,6 +24,79 @@ public class AdminDashboard extends javax.swing.JFrame {
      */
     public AdminDashboard() {
         initComponents();
+        inisialisasiDashboard(Sesi.penggunaAktif);
+    }
+
+    public AdminDashboard(User admin) {
+        initComponents();
+        inisialisasiDashboard(admin != null ? admin : Sesi.penggunaAktif);
+    }
+
+    // Mengatur posisi jendela, sapaan admin, dan event tanpa mengubah initComponents()
+    private void inisialisasiDashboard(User admin) {
+        this.adminAktif = admin;
+        setLocationRelativeTo(null);
+        setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
+
+        tampilkanInfoAdmin();
+        pasangEvent();
+    }
+
+    // Menampilkan nama/username admin jika objek User dikirim saat login
+    private void tampilkanInfoAdmin() {
+        if (adminAktif != null) {
+            String nama = (adminAktif.getNama() != null && !adminAktif.getNama().trim().isEmpty())
+                    ? adminAktif.getNama().trim()
+                    : adminAktif.getUsername();
+            lblSelamatDatang.setText("Selamat Datang, " + nama);
+        } else {
+            lblSelamatDatang.setText("Selamat Datang, Admin");
+        }
+    }
+
+    // Menghubungkan tombol yang belum terhubung di Design tanpa menyentuh initComponents()
+    private void pasangEvent() {
+        btnKelolaMenu.addActionListener(evt -> bukaJendelaAman(new KelolaMenu(), "Kelola Menu"));
+        btnKeluar.addActionListener(evt -> btnKeluarActionPerformed(evt));
+    }
+
+    // Konfirmasi logout, bersihkan sesi, lalu kembali ke LoginForm
+    private void btnKeluarActionPerformed(java.awt.event.ActionEvent evt) {
+        int jawab = JOptionPane.showConfirmDialog(
+                this,
+                "Yakin ingin keluar dari akun admin?",
+                "Konfirmasi Keluar",
+                JOptionPane.YES_NO_OPTION
+        );
+        if (jawab == JOptionPane.YES_OPTION) {
+            Sesi.keluar();
+            LoginForm login = new LoginForm();
+            login.setLocationRelativeTo(null);
+            login.setVisible(true);
+            this.dispose();
+        }
+    }
+
+    // Menampilkan form anak dan membawanya ke depan
+    private void bukaJendela(JFrame formAnak) {
+        formAnak.setLocationRelativeTo(null);
+        formAnak.setVisible(true);
+        formAnak.toFront();
+    }
+
+    // Membuka form anak dengan penanganan error agar mudah dilacak bila terjadi exception
+    private void bukaJendelaAman(JFrame formAnak, String namaForm) {
+        try {
+            bukaJendela(formAnak);
+        } catch (Exception ex) {
+            logger.log(java.util.logging.Level.SEVERE, "Gagal membuka " + namaForm, ex);
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Gagal membuka " + namaForm + ": " + ex.getMessage(),
+                    "Error",
+                    JOptionPane.ERROR_MESSAGE
+            );
+        }
     }
 
     /**
@@ -28,21 +108,93 @@ public class AdminDashboard extends javax.swing.JFrame {
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
+        lblSelamatDatang = new javax.swing.JLabel();
+        btnKeluar = new javax.swing.JButton();
+        jLabel2 = new javax.swing.JLabel();
+        btnKelolaMenu = new javax.swing.JButton();
+        btnKelolaWaktuMeja = new javax.swing.JButton();
+        jButton3 = new javax.swing.JButton();
+        jLabel9 = new javax.swing.JLabel();
+
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
+        setPreferredSize(new java.awt.Dimension(450, 450));
+
+        lblSelamatDatang.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        lblSelamatDatang.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        lblSelamatDatang.setText("Selamat Datang, Admin");
+
+        btnKeluar.setText("Keluar");
+
+        jLabel2.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        jLabel2.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        jLabel2.setText("Menu Navigasi");
+
+        btnKelolaMenu.setText("Kelola Menu");
+
+        btnKelolaWaktuMeja.setText("Kelola Waktu & Meja");
+        btnKelolaWaktuMeja.addActionListener(this::btnKelolaWaktuMejaActionPerformed);
+
+        jButton3.setText("Rekap Transaksi");
+        jButton3.addActionListener(this::jButton3ActionPerformed);
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
         layout.setHorizontalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 400, Short.MAX_VALUE)
+            .addComponent(lblSelamatDatang, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+            .addGroup(layout.createSequentialGroup()
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(layout.createSequentialGroup()
+                        .addGap(143, 143, 143)
+                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addGroup(layout.createSequentialGroup()
+                                .addComponent(jButton3, javax.swing.GroupLayout.PREFERRED_SIZE, 175, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                                .addComponent(jLabel9))
+                            .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                                .addComponent(btnKelolaWaktuMeja, javax.swing.GroupLayout.DEFAULT_SIZE, 175, Short.MAX_VALUE)
+                                .addComponent(btnKelolaMenu, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)))
+                        .addGap(0, 0, Short.MAX_VALUE))
+                    .addComponent(jLabel2, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                .addContainerGap())
+            .addGroup(layout.createSequentialGroup()
+                .addGap(190, 190, 190)
+                .addComponent(btnKeluar)
+                .addGap(190, 190, 190))
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 300, Short.MAX_VALUE)
+            .addGroup(layout.createSequentialGroup()
+                .addContainerGap()
+                .addComponent(lblSelamatDatang)
+                .addGap(20, 20, 20)
+                .addComponent(jLabel2)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addComponent(btnKelolaMenu)
+                .addGap(18, 18, 18)
+                .addComponent(btnKelolaWaktuMeja)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(layout.createSequentialGroup()
+                        .addGap(23, 23, 23)
+                        .addComponent(jLabel9))
+                    .addGroup(layout.createSequentialGroup()
+                        .addGap(18, 18, 18)
+                        .addComponent(jButton3)))
+                .addGap(30, 30, 30)
+                .addComponent(btnKeluar)
+                .addContainerGap(214, Short.MAX_VALUE))
         );
 
         pack();
     }// </editor-fold>//GEN-END:initComponents
+
+    private void btnKelolaWaktuMejaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnKelolaWaktuMejaActionPerformed
+        bukaJendelaAman(new KelolaWaktuMeja(), "Kelola Waktu & Meja");
+    }//GEN-LAST:event_btnKelolaWaktuMejaActionPerformed
+
+    private void jButton3ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton3ActionPerformed
+        bukaJendelaAman(new RekapTransaksi(), "Rekap Transaksi");
+    }//GEN-LAST:event_jButton3ActionPerformed
 
     /**
      * @param args the command line arguments
@@ -70,5 +222,12 @@ public class AdminDashboard extends javax.swing.JFrame {
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JButton btnKelolaMenu;
+    private javax.swing.JButton btnKelolaWaktuMeja;
+    private javax.swing.JButton btnKeluar;
+    private javax.swing.JButton jButton3;
+    private javax.swing.JLabel jLabel2;
+    private javax.swing.JLabel jLabel9;
+    private javax.swing.JLabel lblSelamatDatang;
     // End of variables declaration//GEN-END:variables
 }

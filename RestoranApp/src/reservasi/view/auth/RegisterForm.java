@@ -4,12 +4,19 @@
  */
 package reservasi.view.auth;
 
+import java.util.Arrays;
+import javax.swing.JOptionPane;
+import reservasi.dao.UserDAO;
+import reservasi.model.User;
+
 /**
  *
  * @author ricor
  */
 public class RegisterForm extends javax.swing.JFrame {
-    
+
+    // DAO untuk menyimpan data pelanggan baru ke tabel users
+    private final UserDAO userDAO = new UserDAO();
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(RegisterForm.class.getName());
 
     /**
@@ -17,6 +24,107 @@ public class RegisterForm extends javax.swing.JFrame {
      */
     public RegisterForm() {
         initComponents();
+
+        // Pusatkan jendela dan tutup form ini saja saat tombol close ditekan
+        setLocationRelativeTo(null);
+        setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
+
+        // Pasang event listener tombol lalu kosongkan field awal
+        pasangEvent();
+        kosongkanForm();
+    }
+
+    // Menghubungkan event klik tombol tanpa mengubah initComponents()
+    private void pasangEvent() {
+        btnDaftar.addActionListener(evt -> btnDaftarActionPerformed(evt));
+        btnBatal.addActionListener(evt -> btnBatalActionPerformed(evt));
+    }
+
+    // Event handler tombol Daftar
+    private void btnDaftarActionPerformed(java.awt.event.ActionEvent evt) {
+        if (!cekInputValid()) {
+            return;
+        }
+
+        User pelangganBaru = ambilDataForm();
+        if (userDAO.usernameSudahAda(pelangganBaru.getUsername())) {
+            JOptionPane.showMessageDialog(this, "Username sudah digunakan. Silakan pilih username lain.");
+            txtUsername.requestFocus();
+            return;
+        }
+
+        if (userDAO.insert(pelangganBaru)) {
+            JOptionPane.showMessageDialog(this, "Pendaftaran berhasil! Silakan login menggunakan akun baru.");
+            kosongkanForm();
+            this.dispose();
+        } else {
+            JOptionPane.showMessageDialog(this, "Pendaftaran gagal. Silakan coba lagi.");
+        }
+    }
+
+    // Event handler tombol Batal
+    private void btnBatalActionPerformed(java.awt.event.ActionEvent evt) {
+        kosongkanForm();
+        this.dispose();
+    }
+
+    // Mengosongkan semua input pada form pendaftaran
+    private void kosongkanForm() {
+        txtNama.setText("");
+        txtUsername.setText("");
+        lblPassword.setText("");
+        txtNoHP.setText("");
+        txtNama.requestFocus();
+    }
+
+    // Mengecek kelengkapan input dan format no. HP sebelum disimpan
+    private boolean cekInputValid() {
+        String nama = txtNama.getText().trim();
+        if (nama.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Nama lengkap tidak boleh kosong.");
+            txtNama.requestFocus();
+            return false;
+        }
+
+        String username = txtUsername.getText().trim();
+        if (username.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Username tidak boleh kosong.");
+            txtUsername.requestFocus();
+            return false;
+        }
+
+        char[] rawPassword = lblPassword.getPassword();
+        int panjangPassword = rawPassword.length;
+        Arrays.fill(rawPassword, '\0');
+        if (panjangPassword == 0) {
+            JOptionPane.showMessageDialog(this, "Password tidak boleh kosong.");
+            lblPassword.requestFocus();
+            return false;
+        }
+
+        String noHp = txtNoHP.getText().trim();
+        if (noHp.isEmpty() || !noHp.matches("[0-9+\\-\\s]{8,15}")) {
+            JOptionPane.showMessageDialog(this, "No. HP wajib diisi angka yang valid (8-15 digit).");
+            txtNoHP.requestFocus();
+            return false;
+        }
+
+        return true;
+    }
+
+    // Membungkus data input menjadi objek User dengan role pelanggan
+    private User ambilDataForm() {
+        char[] rawPassword = lblPassword.getPassword();
+        String password = new String(rawPassword);
+        Arrays.fill(rawPassword, '\0');
+
+        User u = new User();
+        u.setNama(txtNama.getText().trim());
+        u.setUsername(txtUsername.getText().trim());
+        u.setPassword(password);
+        u.setNoHp(txtNoHP.getText().trim());
+        u.setRole("pelanggan");
+        return u;
     }
 
     /**
@@ -28,17 +136,112 @@ public class RegisterForm extends javax.swing.JFrame {
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
+        jLabel2 = new javax.swing.JLabel();
+        pnlForm = new javax.swing.JPanel();
+        jLabel1 = new javax.swing.JLabel();
+        lnlNama = new javax.swing.JLabel();
+        lblUsername = new javax.swing.JLabel();
+        jLabel3 = new javax.swing.JLabel();
+        jLabel4 = new javax.swing.JLabel();
+        txtNama = new javax.swing.JTextField();
+        txtUsername = new javax.swing.JTextField();
+        lblPassword = new javax.swing.JPasswordField();
+        txtNoHP = new javax.swing.JTextField();
+        btnBatal = new javax.swing.JButton();
+        btnDaftar = new javax.swing.JButton();
+
+        jLabel2.setText("jLabel2");
+
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
+        setPreferredSize(new java.awt.Dimension(460, 320));
+
+        jLabel1.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        jLabel1.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        jLabel1.setText("Register");
+
+        lnlNama.setText("Nama Lengkap:");
+
+        lblUsername.setText("Username:");
+
+        jLabel3.setText("Password:");
+
+        jLabel4.setText("No. HP:");
+
+        btnBatal.setText("Batal");
+
+        btnDaftar.setText("Daftar");
+
+        javax.swing.GroupLayout pnlFormLayout = new javax.swing.GroupLayout(pnlForm);
+        pnlForm.setLayout(pnlFormLayout);
+        pnlFormLayout.setHorizontalGroup(
+            pnlFormLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(pnlFormLayout.createSequentialGroup()
+                .addContainerGap()
+                .addGroup(pnlFormLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(jLabel1, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                    .addGroup(pnlFormLayout.createSequentialGroup()
+                        .addGroup(pnlFormLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(lnlNama)
+                            .addComponent(lblUsername)
+                            .addComponent(jLabel3)
+                            .addComponent(jLabel4))
+                        .addGap(18, 18, 18)
+                        .addGroup(pnlFormLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(txtNama)
+                            .addComponent(txtUsername)
+                            .addComponent(lblPassword)
+                            .addComponent(txtNoHP))))
+                .addContainerGap())
+            .addGroup(pnlFormLayout.createSequentialGroup()
+                .addGap(53, 53, 53)
+                .addComponent(btnBatal)
+                .addGap(18, 18, 18)
+                .addComponent(btnDaftar)
+                .addContainerGap(58, Short.MAX_VALUE))
+        );
+        pnlFormLayout.setVerticalGroup(
+            pnlFormLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(pnlFormLayout.createSequentialGroup()
+                .addContainerGap()
+                .addComponent(jLabel1)
+                .addGap(18, 18, 18)
+                .addGroup(pnlFormLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(lnlNama)
+                    .addComponent(txtNama, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addGroup(pnlFormLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(lblUsername)
+                    .addComponent(txtUsername, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addGroup(pnlFormLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(jLabel3)
+                    .addComponent(lblPassword, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(18, 18, 18)
+                .addGroup(pnlFormLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(txtNoHP, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(jLabel4))
+                .addGap(30, 30, 30)
+                .addGroup(pnlFormLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(btnBatal)
+                    .addComponent(btnDaftar))
+                .addContainerGap(39, Short.MAX_VALUE))
+        );
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
         layout.setHorizontalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 400, Short.MAX_VALUE)
+            .addGroup(layout.createSequentialGroup()
+                .addGap(69, 69, 69)
+                .addComponent(pnlForm, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap(58, Short.MAX_VALUE))
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 300, Short.MAX_VALUE)
+            .addGroup(layout.createSequentialGroup()
+                .addGap(23, 23, 23)
+                .addComponent(pnlForm, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap(11, Short.MAX_VALUE))
         );
 
         pack();
@@ -70,5 +273,18 @@ public class RegisterForm extends javax.swing.JFrame {
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JButton btnBatal;
+    private javax.swing.JButton btnDaftar;
+    private javax.swing.JLabel jLabel1;
+    private javax.swing.JLabel jLabel2;
+    private javax.swing.JLabel jLabel3;
+    private javax.swing.JLabel jLabel4;
+    private javax.swing.JPasswordField lblPassword;
+    private javax.swing.JLabel lblUsername;
+    private javax.swing.JLabel lnlNama;
+    private javax.swing.JPanel pnlForm;
+    private javax.swing.JTextField txtNama;
+    private javax.swing.JTextField txtNoHP;
+    private javax.swing.JTextField txtUsername;
     // End of variables declaration//GEN-END:variables
 }

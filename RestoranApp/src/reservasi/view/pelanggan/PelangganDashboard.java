@@ -4,12 +4,22 @@
  */
 package reservasi.view.pelanggan;
 
+import java.awt.event.WindowEvent;
+import java.awt.event.WindowFocusListener;
+import javax.swing.JFrame;
+import javax.swing.JOptionPane;
+import reservasi.model.User;
+import reservasi.util.Sesi;
+import reservasi.view.auth.LoginForm;
+
 /**
  *
  * @author ricor
  */
 public class PelangganDashboard extends javax.swing.JFrame {
-    
+
+    private User pelangganAktif;
+
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(PelangganDashboard.class.getName());
 
     /**
@@ -17,6 +27,92 @@ public class PelangganDashboard extends javax.swing.JFrame {
      */
     public PelangganDashboard() {
         initComponents();
+        inisialisasiDashboard(Sesi.penggunaAktif);
+    }
+
+    public PelangganDashboard(User pelanggan) {
+        initComponents();
+        inisialisasiDashboard(pelanggan != null ? pelanggan : Sesi.penggunaAktif);
+    }
+
+    private void inisialisasiDashboard(User pelanggan) {
+        this.pelangganAktif = pelanggan;
+        setTitle("Dashboard Pelanggan");
+        setLocationRelativeTo(null);
+        setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
+
+        tampilkanInfoPelanggan();
+        pasangEvent();
+    }
+
+    private void tampilkanInfoPelanggan() {
+        User target = (Sesi.penggunaAktif != null) ? Sesi.penggunaAktif : pelangganAktif;
+        if (target != null) {
+            this.pelangganAktif = target;
+            String nama = (target.getNama() != null && !target.getNama().trim().isEmpty())
+                    ? target.getNama().trim()
+                    : target.getUsername();
+            jLabel3.setText("Selamat Datang, " + nama);
+        } else {
+            jLabel3.setText("Selamat Datang, Pelanggan");
+        }
+    }
+
+    private void pasangEvent() {
+        addWindowFocusListener(new WindowFocusListener() {
+            @Override
+            public void windowGainedFocus(WindowEvent e) {
+                tampilkanInfoPelanggan();
+            }
+
+            @Override
+            public void windowLostFocus(WindowEvent e) {
+                // Tidak perlu aksi khusus
+            }
+        });
+
+        jButton2.addActionListener(evt -> bukaJendelaAman(() -> new RiwayatPesanan(), "Riwayat Pesanan"));
+        jButton3.addActionListener(evt -> bukaJendelaAman(() -> new ProfilPelanggan(), "Profil Pelanggan"));
+        jButton4.addActionListener(evt -> keluarAkun());
+    }
+
+    @FunctionalInterface
+    private interface PembuatForm {
+
+        JFrame buat() throws Exception;
+    }
+
+    private void bukaJendelaAman(PembuatForm pembuat, String namaForm) {
+        try {
+            JFrame formAnak = pembuat.buat();
+            formAnak.setLocationRelativeTo(null);
+            formAnak.setVisible(true);
+            formAnak.toFront();
+        } catch (Exception ex) {
+            logger.log(java.util.logging.Level.SEVERE, "Gagal membuka " + namaForm, ex);
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Gagal membuka " + namaForm + ": " + ex.getMessage(),
+                    "Error",
+                    JOptionPane.ERROR_MESSAGE
+            );
+        }
+    }
+
+    private void keluarAkun() {
+        int jawab = JOptionPane.showConfirmDialog(
+                this,
+                "Yakin ingin keluar dari akun pelanggan?",
+                "Konfirmasi Keluar",
+                JOptionPane.YES_NO_OPTION
+        );
+        if (jawab == JOptionPane.YES_OPTION) {
+            Sesi.keluar();
+            LoginForm login = new LoginForm();
+            login.setLocationRelativeTo(null);
+            login.setVisible(true);
+            this.dispose();
+        }
     }
 
     /**
@@ -28,21 +124,91 @@ public class PelangganDashboard extends javax.swing.JFrame {
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
+        jLabel3 = new javax.swing.JLabel();
+        jLabel1 = new javax.swing.JLabel();
+        jPanel1 = new javax.swing.JPanel();
+        jButton1 = new javax.swing.JButton();
+        jButton2 = new javax.swing.JButton();
+        jButton3 = new javax.swing.JButton();
+        jButton4 = new javax.swing.JButton();
+
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
+        setPreferredSize(new java.awt.Dimension(450, 450));
+
+        jLabel3.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        jLabel3.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        jLabel3.setText("Selamat Datang, Pelanggan");
+
+        jLabel1.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        jLabel1.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        jLabel1.setText("Menu Navigasi");
+
+        jButton1.setText("Pesan Meja");
+        jButton1.addActionListener(this::jButton1ActionPerformed);
+
+        jButton2.setText("Riwayat Pesanan");
+
+        jButton3.setText("Profil Pelanggan");
+
+        jButton4.setText("Keluar");
+
+        javax.swing.GroupLayout jPanel1Layout = new javax.swing.GroupLayout(jPanel1);
+        jPanel1.setLayout(jPanel1Layout);
+        jPanel1Layout.setHorizontalGroup(
+            jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel1Layout.createSequentialGroup()
+                .addGap(60, 60, 60)
+                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(jButton4, javax.swing.GroupLayout.PREFERRED_SIZE, 116, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                        .addComponent(jButton3)
+                        .addComponent(jButton2, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                        .addComponent(jButton1, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)))
+                .addGap(60, 60, 60))
+        );
+        jPanel1Layout.setVerticalGroup(
+            jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(jPanel1Layout.createSequentialGroup()
+                .addGap(20, 20, 20)
+                .addComponent(jButton1)
+                .addGap(18, 18, 18)
+                .addComponent(jButton2)
+                .addGap(18, 18, 18)
+                .addComponent(jButton3)
+                .addGap(31, 31, 31)
+                .addComponent(jButton4)
+                .addGap(50, 50, 50))
+        );
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
         layout.setHorizontalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 400, Short.MAX_VALUE)
+            .addComponent(jLabel3, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+            .addComponent(jLabel1, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
+                .addContainerGap(120, Short.MAX_VALUE)
+                .addComponent(jPanel1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap(120, Short.MAX_VALUE))
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 300, Short.MAX_VALUE)
+            .addGroup(layout.createSequentialGroup()
+                .addContainerGap()
+                .addComponent(jLabel3)
+                .addGap(18, 18, 18)
+                .addComponent(jLabel1)
+                .addGap(18, 18, 18)
+                .addComponent(jPanel1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap(148, Short.MAX_VALUE))
         );
 
         pack();
     }// </editor-fold>//GEN-END:initComponents
+
+    private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton1ActionPerformed
+        bukaJendelaAman(() -> new PesanMeja(), "Pesan Meja");
+    }//GEN-LAST:event_jButton1ActionPerformed
 
     /**
      * @param args the command line arguments
@@ -70,5 +236,12 @@ public class PelangganDashboard extends javax.swing.JFrame {
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JButton jButton1;
+    private javax.swing.JButton jButton2;
+    private javax.swing.JButton jButton3;
+    private javax.swing.JButton jButton4;
+    private javax.swing.JLabel jLabel1;
+    private javax.swing.JLabel jLabel3;
+    private javax.swing.JPanel jPanel1;
     // End of variables declaration//GEN-END:variables
 }
