@@ -17,6 +17,7 @@ public class RegisterForm extends javax.swing.JFrame {
 
     // DAO untuk menyimpan data pelanggan baru ke tabel users
     private final UserDAO userDAO = new UserDAO();
+    private char defaultEchoChar;
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(RegisterForm.class.getName());
 
     /**
@@ -24,6 +25,9 @@ public class RegisterForm extends javax.swing.JFrame {
      */
     public RegisterForm() {
         initComponents();
+
+        // Simpan karakter sensor bawaan password field (fallback '•' jika 0)
+        defaultEchoChar = (lblPassword.getEchoChar() != 0) ? lblPassword.getEchoChar() : '•';
 
         // Pusatkan jendela dan tutup form ini saja saat tombol close ditekan
         setLocationRelativeTo(null);
@@ -34,10 +38,20 @@ public class RegisterForm extends javax.swing.JFrame {
         kosongkanForm();
     }
 
-    // Menghubungkan event klik tombol tanpa mengubah initComponents()
+    // Menghubungkan event klik tombol dan checkbox tanpa mengubah initComponents()
     private void pasangEvent() {
         btnDaftar.addActionListener(evt -> btnDaftarActionPerformed(evt));
         btnBatal.addActionListener(evt -> btnBatalActionPerformed(evt));
+        jCheckBox1.addActionListener(evt -> perbaruiTampilanPassword());
+    }
+
+    // Mengubah tampilan karakter password sesuai status checkbox Lihat Password
+    private void perbaruiTampilanPassword() {
+        if (jCheckBox1.isSelected()) {
+            lblPassword.setEchoChar((char) 0);
+        } else {
+            lblPassword.setEchoChar(defaultEchoChar);
+        }
     }
 
     // Event handler tombol Daftar
@@ -73,6 +87,10 @@ public class RegisterForm extends javax.swing.JFrame {
         txtNama.setText("");
         txtUsername.setText("");
         lblPassword.setText("");
+        lblPassword.setEchoChar(defaultEchoChar);
+        if (jCheckBox1 != null) {
+            jCheckBox1.setSelected(false);
+        }
         txtNoHP.setText("");
         txtNama.requestFocus();
     }
@@ -103,8 +121,8 @@ public class RegisterForm extends javax.swing.JFrame {
         }
 
         String noHp = txtNoHP.getText().trim();
-        if (noHp.isEmpty() || !noHp.matches("[0-9+\\-\\s]{8,15}")) {
-            JOptionPane.showMessageDialog(this, "No. HP wajib diisi angka yang valid (8-15 digit).");
+        if (noHp.isEmpty() || !noHp.matches("[0-9]{8,15}")) {
+            JOptionPane.showMessageDialog(this, "No. HP wajib diisi angka saja (8-15 digit).");
             txtNoHP.requestFocus();
             return false;
         }
@@ -149,15 +167,16 @@ public class RegisterForm extends javax.swing.JFrame {
         txtNoHP = new javax.swing.JTextField();
         btnBatal = new javax.swing.JButton();
         btnDaftar = new javax.swing.JButton();
+        jCheckBox1 = new javax.swing.JCheckBox();
 
         jLabel2.setText("jLabel2");
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
-        setPreferredSize(new java.awt.Dimension(460, 320));
+        setPreferredSize(new java.awt.Dimension(400, 470));
 
         jLabel1.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
         jLabel1.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        jLabel1.setText("Register");
+        jLabel1.setText("REGISTER");
 
         lnlNama.setText("Nama Lengkap:");
 
@@ -169,7 +188,10 @@ public class RegisterForm extends javax.swing.JFrame {
 
         btnBatal.setText("Batal");
 
-        btnDaftar.setText("Daftar");
+        btnDaftar.setText("Register");
+
+        jCheckBox1.setText("Lihat Password");
+        jCheckBox1.addActionListener(this::jCheckBox1ActionPerformed);
 
         javax.swing.GroupLayout pnlFormLayout = new javax.swing.GroupLayout(pnlForm);
         pnlForm.setLayout(pnlFormLayout);
@@ -178,26 +200,31 @@ public class RegisterForm extends javax.swing.JFrame {
             .addGroup(pnlFormLayout.createSequentialGroup()
                 .addContainerGap()
                 .addGroup(pnlFormLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(jLabel1, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                    .addGroup(pnlFormLayout.createSequentialGroup()
+                        .addGap(47, 47, 47)
+                        .addComponent(btnBatal)
+                        .addGap(18, 18, 18)
+                        .addComponent(btnDaftar)
+                        .addContainerGap(58, Short.MAX_VALUE))
                     .addGroup(pnlFormLayout.createSequentialGroup()
                         .addGroup(pnlFormLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addComponent(lnlNama)
-                            .addComponent(lblUsername)
-                            .addComponent(jLabel3)
-                            .addComponent(jLabel4))
-                        .addGap(18, 18, 18)
-                        .addGroup(pnlFormLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addComponent(txtNama)
-                            .addComponent(txtUsername)
-                            .addComponent(lblPassword)
-                            .addComponent(txtNoHP))))
-                .addContainerGap())
-            .addGroup(pnlFormLayout.createSequentialGroup()
-                .addGap(53, 53, 53)
-                .addComponent(btnBatal)
-                .addGap(18, 18, 18)
-                .addComponent(btnDaftar)
-                .addContainerGap(58, Short.MAX_VALUE))
+                            .addComponent(jLabel1, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                            .addGroup(pnlFormLayout.createSequentialGroup()
+                                .addGroup(pnlFormLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                                    .addComponent(lnlNama)
+                                    .addComponent(lblUsername)
+                                    .addComponent(jLabel3)
+                                    .addComponent(jLabel4))
+                                .addGap(18, 18, 18)
+                                .addGroup(pnlFormLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                                    .addComponent(txtNoHP)
+                                    .addComponent(txtNama)
+                                    .addComponent(txtUsername)
+                                    .addComponent(lblPassword)
+                                    .addGroup(pnlFormLayout.createSequentialGroup()
+                                        .addComponent(jCheckBox1)
+                                        .addGap(0, 0, Short.MAX_VALUE)))))
+                        .addContainerGap())))
         );
         pnlFormLayout.setVerticalGroup(
             pnlFormLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -216,7 +243,9 @@ public class RegisterForm extends javax.swing.JFrame {
                 .addGroup(pnlFormLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addComponent(jLabel3)
                     .addComponent(lblPassword, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addGap(18, 18, 18)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addComponent(jCheckBox1)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addGroup(pnlFormLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addComponent(txtNoHP, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(jLabel4))
@@ -224,7 +253,7 @@ public class RegisterForm extends javax.swing.JFrame {
                 .addGroup(pnlFormLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(btnBatal)
                     .addComponent(btnDaftar))
-                .addContainerGap(39, Short.MAX_VALUE))
+                .addGap(28, 28, 28))
         );
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
@@ -232,20 +261,24 @@ public class RegisterForm extends javax.swing.JFrame {
         layout.setHorizontalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
-                .addGap(69, 69, 69)
+                .addGap(60, 60, 60)
                 .addComponent(pnlForm, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(58, Short.MAX_VALUE))
+                .addContainerGap(59, Short.MAX_VALUE))
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
-                .addGap(23, 23, 23)
+                .addGap(20, 20, 20)
                 .addComponent(pnlForm, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(11, Short.MAX_VALUE))
+                .addContainerGap(47, Short.MAX_VALUE))
         );
 
         pack();
     }// </editor-fold>//GEN-END:initComponents
+
+    private void jCheckBox1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jCheckBox1ActionPerformed
+        perbaruiTampilanPassword();
+    }//GEN-LAST:event_jCheckBox1ActionPerformed
 
     /**
      * @param args the command line arguments
@@ -275,6 +308,7 @@ public class RegisterForm extends javax.swing.JFrame {
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnBatal;
     private javax.swing.JButton btnDaftar;
+    private javax.swing.JCheckBox jCheckBox1;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel2;
     private javax.swing.JLabel jLabel3;

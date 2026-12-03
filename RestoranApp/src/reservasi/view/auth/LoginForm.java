@@ -42,8 +42,8 @@ public class LoginForm extends javax.swing.JFrame {
 
     // Menghubungkan event komponen tanpa mengubah initComponents()
     private void pasangEvent() {
-        btnLogin.addActionListener(evt -> btnLoginActionPerformed(evt));
-        btnRegister.addActionListener(evt -> btnRegisterActionPerformed(evt));
+        btnMasuk.addActionListener(evt -> btnLoginActionPerformed(evt));
+        btnBuatAkun.addActionListener(evt -> btnRegisterActionPerformed(evt));
         chkLihatPassword.addActionListener(evt -> chkLihatPasswordActionPerformed(evt));
         txtPassword.addActionListener(evt -> btnLoginActionPerformed(evt));
     }
@@ -144,12 +144,11 @@ public class LoginForm extends javax.swing.JFrame {
         lblPassword = new javax.swing.JLabel();
         txtUsername = new javax.swing.JTextField();
         chkLihatPassword = new javax.swing.JCheckBox();
-        btnLogin = new javax.swing.JButton();
-        btnRegister = new javax.swing.JButton();
+        btnMasuk = new javax.swing.JButton();
+        btnBuatAkun = new javax.swing.JButton();
         txtPassword = new javax.swing.JPasswordField();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
-        setPreferredSize(new java.awt.Dimension(400, 400));
 
         lblJudul.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
         lblJudul.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
@@ -161,9 +160,11 @@ public class LoginForm extends javax.swing.JFrame {
 
         chkLihatPassword.setText("Lihat Password");
 
-        btnLogin.setText("Login");
+        btnMasuk.setText("Login");
+        btnMasuk.addActionListener(this::btnMasukActionPerformed);
 
-        btnRegister.setText("Daftar Akun");
+        btnBuatAkun.setText("Register");
+        btnBuatAkun.addActionListener(this::btnBuatAkunActionPerformed);
 
         txtPassword.addActionListener(this::txtPasswordActionPerformed);
 
@@ -184,9 +185,9 @@ public class LoginForm extends javax.swing.JFrame {
                             .addComponent(txtUsername)
                             .addComponent(txtPassword, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.DEFAULT_SIZE, 150, Short.MAX_VALUE)))
                     .addGroup(pnlUtamaLayout.createSequentialGroup()
-                        .addComponent(btnLogin)
+                        .addComponent(btnMasuk)
                         .addGap(18, 18, 18)
-                        .addComponent(btnRegister)))
+                        .addComponent(btnBuatAkun)))
                 .addContainerGap(51, Short.MAX_VALUE))
             .addComponent(lblJudul, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
         );
@@ -207,8 +208,8 @@ public class LoginForm extends javax.swing.JFrame {
                 .addComponent(chkLihatPassword)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 32, Short.MAX_VALUE)
                 .addGroup(pnlUtamaLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(btnLogin)
-                    .addComponent(btnRegister))
+                    .addComponent(btnMasuk)
+                    .addComponent(btnBuatAkun))
                 .addGap(29, 29, 29))
         );
 
@@ -236,6 +237,14 @@ public class LoginForm extends javax.swing.JFrame {
         // TODO add your handling code here:
     }//GEN-LAST:event_txtPasswordActionPerformed
 
+    private void btnBuatAkunActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnBuatAkunActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_btnBuatAkunActionPerformed
+
+    private void btnMasukActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnMasukActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_btnMasukActionPerformed
+
     /**
      * @param args the command line arguments
      */
@@ -262,8 +271,8 @@ public class LoginForm extends javax.swing.JFrame {
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
-    private javax.swing.JButton btnLogin;
-    private javax.swing.JButton btnRegister;
+    private javax.swing.JButton btnBuatAkun;
+    private javax.swing.JButton btnMasuk;
     private javax.swing.JCheckBox chkLihatPassword;
     private javax.swing.JLabel lblJudul;
     private javax.swing.JLabel lblPassword;

@@ -269,6 +269,10 @@ public class KelolaWaktuMeja extends javax.swing.JFrame {
 
     // Mengecek validitas input slot waktu
     private boolean cekInputWaktuValid() {
+        String sesi = cmcNamaSesi.getSelectedItem() != null
+                ? cmcNamaSesi.getSelectedItem().toString().trim()
+                : "";
+
         String mulai = txtJamMulai.getText().trim();
         if (!ValidasiTanggal.jamValid(mulai)) {
             JOptionPane.showMessageDialog(this, "Jam mulai tidak valid. Gunakan format HH:mm atau HH:mm:ss.");
@@ -294,6 +298,24 @@ public class KelolaWaktuMeja extends javax.swing.JFrame {
             JOptionPane.showMessageDialog(this, "Biaya sesi harus berupa angka 0 atau lebih.");
             txtBiaya.requestFocus();
             return false;
+        }
+
+        // Cegah duplikat slot waktu pada baris lain (baris yang sedang diedit dilewati)
+        for (Waktu w : waktuDAO.getAll()) {
+            if (w.getId() == idWaktuDipilih) {
+                continue;
+            }
+            boolean samaSesi = w.getNamaSesi() != null && w.getNamaSesi().equalsIgnoreCase(sesi);
+            boolean samaJam = mulai.equals(w.getJamMulai()) && selesai.equals(w.getJamSelesai());
+            if (samaSesi && samaJam) {
+                JOptionPane.showMessageDialog(
+                        this,
+                        "Slot waktu dengan sesi dan jam tersebut sudah ada pada data lain.",
+                        "Duplikat Slot Waktu",
+                        JOptionPane.WARNING_MESSAGE
+                );
+                return false;
+            }
         }
 
         return true;
@@ -599,21 +621,20 @@ public class KelolaWaktuMeja extends javax.swing.JFrame {
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addGroup(layout.createSequentialGroup()
                         .addGap(10, 10, 10)
-                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
-                                .addComponent(jLabel8)
-                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 192, Short.MAX_VALUE)
-                                .addComponent(txtKapasitas, javax.swing.GroupLayout.PREFERRED_SIZE, 71, javax.swing.GroupLayout.PREFERRED_SIZE))
-                            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
-                                .addComponent(jLabel7)
-                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                                .addComponent(txtNomorMeja, javax.swing.GroupLayout.PREFERRED_SIZE, 71, javax.swing.GroupLayout.PREFERRED_SIZE))
-                            .addGroup(layout.createSequentialGroup()
-                                .addComponent(jLabel9)
-                                .addGap(42, 42, 42)
-                                .addComponent(jComboBox1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                             .addComponent(jPanel3, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                            .addComponent(jLabel2, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)))
+                            .addComponent(jLabel2, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                            .addGroup(layout.createSequentialGroup()
+                                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                                    .addComponent(jLabel7)
+                                    .addComponent(jLabel8)
+                                    .addComponent(jLabel9))
+                                .addGap(24, 24, 24)
+                                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                                    .addComponent(jComboBox1, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                                    .addComponent(txtKapasitas)
+                                    .addComponent(txtNomorMeja))
+                                .addGap(0, 0, Short.MAX_VALUE))))
                     .addGroup(layout.createSequentialGroup()
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                         .addComponent(btnTambahMeja)
@@ -673,6 +694,7 @@ public class KelolaWaktuMeja extends javax.swing.JFrame {
                         .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                             .addComponent(jLabel9)
                             .addComponent(jComboBox1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                        .addGap(6, 6, 6)
                         .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING, false)
                             .addGroup(layout.createSequentialGroup()
                                 .addGap(38, 38, 38)
@@ -688,7 +710,7 @@ public class KelolaWaktuMeja extends javax.swing.JFrame {
                                     .addComponent(btnBersihkanMeja))))))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                 .addComponent(jButton1)
-                .addContainerGap(12, Short.MAX_VALUE))
+                .addContainerGap(8, Short.MAX_VALUE))
             .addComponent(jSeparator1, javax.swing.GroupLayout.Alignment.TRAILING)
         );
 
